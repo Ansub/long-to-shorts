@@ -14,7 +14,7 @@ description: >-
 # long-to-shorts
 
 One finished long video in, about 10 upload-ready 1080x1920 Shorts out. Everything runs on the user's Mac,
-Windows PC or Linux machine: ffmpeg, whisper.cpp and Python (Pillow). No editing app, no API keys, nothing uploaded.
+Windows PC or Linux machine: ffmpeg, whisper.cpp and Python (Pillow). No editing app, no API keys, nothing uploaded. If `~/.local/share/asr/cohere-env` exists, `transcribe.py` uses Cohere Transcribe 2 instead (tighter word times, nothing made up over silence; `ASR=whisper` turns it off).
 
 The user approves **once**: the list of picks. After that, run the whole batch without stopping, check your own
 work, and show one review sheet at the end. Ten Shorts with a question each is ten interruptions; removing them
