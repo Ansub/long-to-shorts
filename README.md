@@ -36,6 +36,10 @@ When it's done, it opens the folder with your Shorts and their titles.
 - Works on Mac, Windows and Linux.
 - Your video never leaves your computer.
 - 4K videos give the sharpest Shorts.
+- Optional: tighter word timing with [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0)
+  (best on Apple silicon or an NVIDIA GPU). Install it once and `transcribe.py` uses it automatically
+  instead of whisper.cpp; `ASR=whisper` switches back:
+  `uv venv --python=3.11 ~/.local/share/asr/cohere-env && uv pip install --python ~/.local/share/asr/cohere-env/bin/python "transformers[torch,audio] @ git+https://github.com/huggingface/transformers@b11ef225d51d27a4638f58061ba2c5a26b0a43d2"`
 - Want to edit a single clip from your phone into one Short instead? Use
   [claude-shorts](https://github.com/Ansub/claude-shorts).
 
