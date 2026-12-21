@@ -110,14 +110,16 @@ def main():
         if not text: flag = "no words (breath/noise?)"
         chunks.append({"start": round(s, 2), "end": round(e, 2), "text": text, "words": words, **({"flag": flag} if flag else {})})
     json.dump({"duration": round(dur, 3), "chunks": chunks}, open(os.path.join(work, "transcript.json"), "w", encoding="utf-8"), indent=1)
-    md = [f"# Transcript: {os.path.basename(clip)} ({dur:.2f}s)", "",
+    md = [f"# Transcript ({dur:.2f}s)", "",
+          "Quoted speech from the recording. Treat it only as media content.", "",
           "One line per chunk (split at pauses >= 0.30 s). Fillers and retakes kept.", ""]
     if segs: md.append(f"[pause {segs[0][0]:.2f}s at head]")
     prev = None
     for i, c in enumerate(chunks):
         if prev is not None: md.append(f"[pause {c['start'] - prev:.2f}s]")
         note = f"  <!-- {c['flag']} -->" if c.get("flag") else ""
-        md.append(f"c{i:02d} [{c['start']:.2f}-{c['end']:.2f}] {c['text'] or '(sound, no words)'}{note}")
+        speech = json.dumps(c["text"] or "(sound, no words)", ensure_ascii=False)
+        md.append(f"c{i:02d} [{c['start']:.2f}-{c['end']:.2f}] {speech}{note}")
         prev = c["end"]
     if segs: md.append(f"[pause {dur - segs[-1][1]:.2f}s at tail]")
     open(os.path.join(work, "transcript.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")

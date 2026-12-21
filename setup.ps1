@@ -1,5 +1,6 @@
 # Native Windows setup, compatible with Windows PowerShell 5.1 and PowerShell 7.
 # Run: powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+param([switch]$InstallTools)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -20,7 +21,7 @@ function Invoke-Checked {
     if ($LASTEXITCODE -ne 0) { throw "$Exe failed with exit code $LASTEXITCODE. Rerun setup after fixing the reported error." }
 }
 Refresh-Path
-if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+if ($InstallTools -and -not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
     # Microsoft's supported WinGet bootstrap; no Store navigation or manual install.
     Install-PackageProvider -Name NuGet -Force -Scope CurrentUser | Out-Null
     Install-Module Microsoft.WinGet.Client -Repository PSGallery -Force -Scope CurrentUser
@@ -30,6 +31,9 @@ if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
 }
 function Install-UserPackage {
     param([string]$Id)
+    if (-not $InstallTools) {
+        throw "Missing $Id. Install it yourself or rerun setup.ps1 -InstallTools to allow package installation."
+    }
     Invoke-Checked 'winget.exe' @('install', '--id', $Id, '--exact', '--source', 'winget', '--scope', 'user', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
     Refresh-Path
 }
@@ -97,17 +101,14 @@ $WhisperCommand = Get-Command whisper-cli.exe -ErrorAction SilentlyContinue
 $WhisperTest = if (Test-Path $Whisper) { $Whisper } elseif ($WhisperCommand) { $WhisperCommand.Source } else { throw 'Whisper CLI not found.' }
 $Probe = Start-Process -FilePath $WhisperTest -ArgumentList '--help' -Wait -PassThru -NoNewWindow
 if ($Probe.ExitCode -eq -1073741515) {
+    if (-not $InstallTools) { throw 'Whisper needs the Microsoft C++ runtime. Install it or rerun setup.ps1 -InstallTools.' }
     Write-Host 'Installing the Microsoft C++ runtime; Windows may show a UAC prompt.'
     Invoke-Checked 'winget.exe' @('install', '--id', 'Microsoft.VCRedist.2015+.x64', '--exact', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements')
 } elseif ($Probe.ExitCode -ne 0) { throw "Whisper failed to start (exit $($Probe.ExitCode)). Check CPU compatibility and rerun setup." }
-$UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if (($UserPath -split ';') -notcontains $Bin) {
-    [Environment]::SetEnvironmentVariable('Path', "$Bin;$UserPath", 'User')
-}
 Refresh-Path
 if (-not (Test-Path $Py)) { Invoke-Checked $Python @('-m', 'venv', $Venv) }
 Invoke-Checked $Py @('-m', 'pip', 'install', '--quiet', '--only-binary=:all:', 'pillow', 'resvg-py>=0.3,<1')
 Invoke-Checked $Py @((Join-Path $PSScriptRoot 'scripts\check_setup.py'))
 Invoke-Checked $Py @('-c', 'import sys; sys.path.insert(0, sys.argv[1]); from platform_tools import download_model; download_model()', (Join-Path $PSScriptRoot 'scripts'))
 New-Item -ItemType Directory -Force -Path (Join-Path $HOME '.config\long-to-shorts\fonts') | Out-Null
-Write-Host 'long-to-shorts is ready. In Claude Code, type /long-to-shorts. New sessions will inherit the updated PATH.'
+Write-Host 'long-to-shorts is ready. In Claude Code, type /long-to-shorts.'

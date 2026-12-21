@@ -18,7 +18,9 @@ Start a new Claude Code session in that folder. Replace the example path with a 
 /long-to-shorts turn ~/Movies/my-video.mp4 into shorts
 ```
 
-The skill is free and open source. Claude Code access is separate. The first run sets up FFmpeg, Python and whisper.cpp, and downloads a roughly 3 GB speech model if you don't already have it.
+The skill is free and open source. Claude Code access is separate. First use sets up a private Python environment and downloads a roughly 3 GB Whisper model unless one is already available. The editor needs FFmpeg, Python and whisper.cpp.
+
+Setup checks for missing system tools first. You can install them yourself or approve the optional installer (`bash setup.sh --install-tools` on macOS/Linux or `.\setup.ps1 -InstallTools` on Windows).
 
 ### Install from inside Claude Code
 

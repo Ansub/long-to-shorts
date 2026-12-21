@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Native macOS/Linux setup. Safe to rerun; existing tools and model are reused.
 set -euo pipefail
+case "${1:-}" in
+  "") install_tools=0 ;;
+  --install-tools) install_tools=1 ;;
+  *) echo "Usage: bash setup.sh [--install-tools]" >&2; exit 2 ;;
+esac
 SK=$(cd "$(dirname "$0")" && pwd)
 CACHE="${LONG_TO_SHORTS_CACHE:-$HOME/.cache/long-to-shorts}"
 VENV="$CACHE/venv"
@@ -15,7 +20,7 @@ if ! command -v brew >/dev/null; then
     if [ -x "$brew_path" ]; then eval "$("$brew_path" shellenv)"; break; fi
   done
 fi
-if [ "$OS" = Darwin ] && ! command -v brew >/dev/null; then
+if [ "$install_tools" = 1 ] && [ "$OS" = Darwin ] && ! command -v brew >/dev/null; then
   echo "Installing Homebrew automatically (macOS may ask for your password)..."
   installer=$(mktemp)
   curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$installer"
@@ -26,7 +31,17 @@ if [ "$OS" = Darwin ] && ! command -v brew >/dev/null; then
   done
 fi
 
-if command -v brew >/dev/null; then
+if [ "$install_tools" = 0 ]; then
+  missing=()
+  for tool in ffmpeg ffprobe whisper-cli python3; do
+    command -v "$tool" >/dev/null || missing+=("$tool")
+  done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    echo "Missing tools: ${missing[*]}. Install them yourself or rerun bash setup.sh --install-tools to allow package installation." >&2
+    exit 1
+  fi
+  PYTHON=$(command -v python3)
+elif command -v brew >/dev/null; then
   for pkg in ffmpeg whisper-cpp cairo python; do
     brew list "$pkg" >/dev/null 2>&1 || brew install "$pkg"
   done
@@ -48,7 +63,7 @@ else
       if [ -f /etc/fedora-release ]; then
         "${SUDO[@]}" dnf install -y "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm"
       fi
-      "${SUDO[@]}" dnf install -y ffmpeg --allowerasing
+      "${SUDO[@]}" dnf install -y ffmpeg
     fi
   elif command -v pacman >/dev/null; then
     "${SUDO[@]}" pacman -S --needed --noconfirm ffmpeg cairo python python-pip cmake base-devel git ca-certificates
@@ -59,7 +74,7 @@ else
 fi
 
 mkdir -p "$CACHE/bin"
-if ! command -v whisper-cli >/dev/null; then
+if [ "$install_tools" = 1 ] && ! command -v whisper-cli >/dev/null; then
   # Use a stable source release, with static libraries so the copied CLI is standalone.
   command -v cmake >/dev/null || brew install cmake
   command -v git >/dev/null || brew install git
