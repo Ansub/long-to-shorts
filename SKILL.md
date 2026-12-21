@@ -30,17 +30,17 @@ If they give a single vertical phone clip to edit into one Short, this is the wr
 ## OS and paths (do this first)
 
 Detect the OS from the session before running commands. Use **native PowerShell on Windows**, and bash on
-macOS/Linux; never require WSL or zsh. Use the default setup first. It reuses installed tools and creates a private
-environment. If system packages are missing, tell the user what is needed and ask before using
-`--install-tools` on macOS/Linux or `-InstallTools` on Windows. These options can install Homebrew,
-WinGet or OS packages. Never request a password in chat.
+macOS/Linux; never require WSL or zsh. Setup reuses existing tools and creates a private
+Python environment. If prerequisites are missing, give the user the specific missing tool names and
+relevant README instructions. Stop until the tools are available. Do not install system software,
+change persistent settings or request passwords.
 
 - `$SK` = this skill's absolute folder; `$W` = a work folder in the session scratchpad or the OS temp directory
   (`[IO.Path]::GetTempPath()` on Windows, `${TMPDIR:-/tmp}` on macOS/Linux), with a subfolder per Short (`$W/<id>/`).
 - `$PY` = `$HOME/.cache/long-to-shorts/venv/bin/python` on macOS/Linux, or
   `Join-Path $HOME '.cache\long-to-shorts\venv\Scripts\python.exe'` on Windows. Use this Python for **every** script.
 - If the venv/tools are missing, run `bash "$SK/setup.sh"` on macOS/Linux, or
-  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$SK\setup.ps1"` on Windows. The one-time setup
+  `powershell.exe -NoProfile -File "$SK\setup.ps1"` on Windows. The one-time setup
   downloads a 3 GB speech model. Then run `scripts/check_setup.py` with `$PY` (Windows: `& $PY ...`).
 - On Windows, make the tools available in this session only. Do not persist PATH changes:
   `$env:PYTHONUTF8 = '1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine')`.

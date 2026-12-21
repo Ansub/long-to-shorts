@@ -20,9 +20,17 @@ Start a new Claude Code session in that folder. Replace the example path with a 
 
 The skill is free and open source. Claude Code access is separate. First use sets up a private Python environment and downloads a roughly 3 GB Whisper model unless one is already available. The editor needs FFmpeg, Python and whisper.cpp.
 
-Setup checks for missing system tools first. You can install them yourself or approve the optional installer (`bash setup.sh --install-tools` on macOS/Linux or `.\setup.ps1 -InstallTools` on Windows).
+## Prerequisites
 
-### Install from inside Claude Code
+The setup scripts check for existing tools before installing Python libraries in a private environment. They never install a system package manager, change your permanent PATH or require an administrator password.
+
+- **Mac** with Homebrew already installed: `brew install ffmpeg whisper-cpp cairo python`. Skip any tools you already have.
+- **Windows**: install Python 3.10 or newer, [FFmpeg with ffprobe](https://ffmpeg.org/download.html) and the [whisper.cpp Windows release](https://github.com/ggml-org/whisper.cpp/releases). Keep `whisper-cli.exe` alongside its DLLs. You can put them in `~/.cache/long-to-shorts/bin/` instead of changing PATH.
+- **Linux**: install Python 3 with venv, FFmpeg with H.264 and AAC, Cairo and [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Make sure `whisper-cli` is on PATH.
+
+If setup stops, install the missing tools it names, restart Claude Code and run the skill again.
+
+## Install from inside Claude Code
 
 If you prefer to skip the terminal, paste this into Claude Code.
 
