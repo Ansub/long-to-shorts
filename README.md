@@ -1,42 +1,46 @@
-# long-to-shorts
+# Long to Shorts — AI Video Clipper for Claude Code
 
-Turn one long video into 10 Shorts, for free, with Claude Code.
+Turn one long video into captioned YouTube Shorts, Instagram Reels or TikToks. Claude reads the transcript and shows you a shortlist of clips with timestamps. Approve the ones you want, and it renders them together as vertical MP4s.
 
-Give it any long video (a YouTube video, a podcast, a webinar). It finds the best moments, makes each one
-vertical, adds captions, and saves them as Shorts you can post on YouTube, Instagram or TikTok.
+I used it to [turn a four-minute video into three Shorts](https://ansubkhan.com/blogs/long-to-shorts). It kept my screen recording on top and moved my face below it.
 
-You don't need an editing app.
+## Install
 
-## How to install
+Run this in your project folder with Node.js installed.
 
-1. Open Claude Code.
-2. Copy this whole message, paste it in, and press Enter:
-
+```sh
+npx skills add Ansub/long-to-shorts -a claude-code
 ```
+
+Start a new Claude Code session in that folder. Replace the example path with a video on your computer.
+
+```text
+/long-to-shorts turn ~/Movies/my-video.mp4 into shorts
+```
+
+The skill is free and open source. Claude Code access is separate. The first run sets up FFmpeg, Python and whisper.cpp, and downloads a roughly 3 GB speech model if you don't already have it.
+
+### Install from inside Claude Code
+
+If you prefer to skip the terminal, paste this into Claude Code.
+
+```text
 Install the long-to-shorts skill for me from https://github.com/Ansub/long-to-shorts.
 Clone it into ~/.claude/skills/long-to-shorts, read its README.md and SKILL.md, run the setup
 for my computer, check it works, and tell me how to use it.
 ```
 
-3. Wait for it to finish. The first time takes a while because it downloads a large file (about 3 GB).
+## What you get
 
-## How to use it
+- **Clips you choose.** Review the timestamps and first lines before rendering. Ask for a specific number or let Claude suggest moments that make sense on their own.
+- **Vertical framing.** Talking-head shots get a 9:16 crop. For tutorials, the screen and presenter can share the frame.
+- **Word-by-word captions.** The caption position changes with the layout. You can add a local music file or leave the original audio alone.
+- **A folder of finished clips.** Each MP4 is 1080×1920 at the source frame rate. You also get titles in `titles.md` and three frames from each Short in `review.jpg`.
 
-Type this in Claude Code, with the path to your video:
+## What works best
 
-```
-/long-to-shorts turn ~/Movies/my-video.mp4 into 10 shorts
-```
+Use a local recording of a podcast, webinar, tutorial or interview. A 4K source gives the vertical crop more detail. Video processing runs on macOS, Windows or Linux. Claude Code still connects to Anthropic and can use transcripts and preview frames as context.
 
-Claude shows you the moments it picked. Say yes (or tell it which ones to change), and it makes all the Shorts.
-When it's done, it opens the folder with your Shorts and their titles.
+Editing one raw vertical phone clip? [Claude Shorts](https://github.com/Ansub/claude-shorts) cuts retakes and turns it into a single Short.
 
-## Good to know
-
-- Works on Mac, Windows and Linux.
-- Your video never leaves your computer.
-- 4K videos give the sharpest Shorts.
-- Want to edit a single clip from your phone into one Short instead? Use
-  [claude-shorts](https://github.com/Ansub/claude-shorts).
-
-Made by [Ansub](https://www.youtube.com/@ansubkhan). Free to use (MIT license).
+Made by [Ansub Khan](https://ansubkhan.com/about). [MIT licensed](LICENSE).
